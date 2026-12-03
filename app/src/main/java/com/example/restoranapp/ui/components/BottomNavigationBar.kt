@@ -12,6 +12,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Enum rute navigasi tab utama aplikasi.
+ */
 enum class ScreenTab(val title: String, val route: String) {
     MENU("MENU", "menu"),
     PESAN("PESAN", "pesan"),
@@ -19,6 +22,9 @@ enum class ScreenTab(val title: String, val route: String) {
     STATISTIK("STATISTIK", "statistik")
 }
 
+/**
+ * Komponen Bar Navigasi Bawah sesuai panduan Google Stitch.
+ */
 @Composable
 fun BottomNavigationBar(
     currentRoute: String,

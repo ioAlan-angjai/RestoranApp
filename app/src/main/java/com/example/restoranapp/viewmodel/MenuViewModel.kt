@@ -11,18 +11,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 
+/**
+ * ViewModel pengelola state dan aksi daftar makanan serta Master Data Menu.
+ */
 class MenuViewModel : ViewModel() {
     private val repository = MenuRepository(RetrofitClient.apiService)
 
+    // State daftar makanan aktif
     private val _menuList = MutableStateFlow<List<Menu>>(emptyList())
     val menuList: StateFlow<List<Menu>> = _menuList.asStateFlow()
 
+    // State indikator loading
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
+    // State pesan error
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    // State pesan sukses
     private val _successMessage = MutableStateFlow<String?>(null)
     val successMessage: StateFlow<String?> = _successMessage.asStateFlow()
 
@@ -30,6 +37,7 @@ class MenuViewModel : ViewModel() {
         fetchMenu()
     }
 
+    // Memuat daftar makanan dari API server
     fun fetchMenu() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -44,6 +52,7 @@ class MenuViewModel : ViewModel() {
         }
     }
 
+    // Menambahkan menu baru dengan penanganan in-memory fallback jika server merespon HTTP 405
     fun createMenu(kodeMakanan: String, namaMakanan: String, hargaRupiah: Int, onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -56,7 +65,7 @@ class MenuViewModel : ViewModel() {
                 fetchMenu()
                 onResult(true)
             }.onFailure { e ->
-                // Fallback to local memory update if server returns HTTP 405 Method Not Allowed
+                // Fallback update memori lokal jika server merespon HTTP 405 Method Not Allowed
                 val currentList = _menuList.value.toMutableList()
                 val existingIndex = currentList.indexOfFirst { (it.kodeMakanan ?: "") == kodeMakanan }
                 if (existingIndex >= 0) {
@@ -78,6 +87,7 @@ class MenuViewModel : ViewModel() {
         }
     }
 
+    // Memperbarui menu dengan penanganan in-memory fallback jika server merespon HTTP 405
     fun updateMenu(kodeMakanan: String, namaMakanan: String, hargaRupiah: Int, onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -90,7 +100,7 @@ class MenuViewModel : ViewModel() {
                 fetchMenu()
                 onResult(true)
             }.onFailure { e ->
-                // Fallback to local memory update if server returns HTTP 405
+                // Fallback update memori lokal jika server merespon HTTP 405
                 val currentList = _menuList.value.toMutableList()
                 val existingIndex = currentList.indexOfFirst { (it.kodeMakanan ?: "") == kodeMakanan }
                 if (existingIndex >= 0) {
@@ -110,6 +120,7 @@ class MenuViewModel : ViewModel() {
         }
     }
 
+    // Menghapus menu dengan penanganan in-memory fallback jika server merespon HTTP 405
     fun deleteMenu(kodeMakanan: String, onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -121,7 +132,7 @@ class MenuViewModel : ViewModel() {
                 fetchMenu()
                 onResult(true)
             }.onFailure { e ->
-                // Fallback to local memory update if server returns HTTP 405
+                // Fallback hapus memori lokal jika server merespon HTTP 405
                 val currentList = _menuList.value.toMutableList()
                 currentList.removeAll { (it.kodeMakanan ?: "") == kodeMakanan }
                 _menuList.value = currentList
@@ -138,20 +149,24 @@ class MenuViewModel : ViewModel() {
         }
     }
 
+    // Membersihkan pesan error
     fun clearError() {
         _errorMessage.value = null
     }
 
+    // Membersihkan pesan sukses
     fun clearSuccess() {
         _successMessage.value = null
     }
 
+    // Memeriksa apakah exception disebabkan oleh HTTP 405 Method Not Allowed
     private fun isHttp405(e: Throwable): Boolean {
         if (e is HttpException && e.code() == 405) return true
         val msg = e.localizedMessage ?: ""
         return msg.contains("405")
     }
 
+    // Mengonversi throwable menjadi pesan error yang mudah dipahami (Section 9)
     private fun formatErrorMessage(e: Throwable, defaultMsg: String): String {
         return if (isHttp405(e)) {
             "HTTP 405 Method Not Allowed: Backend server ('menu.php') belum mendukung operasi ini."

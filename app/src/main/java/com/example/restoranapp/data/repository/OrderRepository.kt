@@ -9,18 +9,30 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.util.UUID
 
+/**
+ * Data Holder hasil pagination riwayat pesanan.
+ */
+data class OrderPage(
+    val orders: List<Order>,
+    val sebelumBerikutnya: String? = null
+)
+
+/**
+ * Repository pengelola transaksi dan riwayat pesanan restoran.
+ */
 class OrderRepository(private val apiService: ApiService) {
 
-    suspend fun getPesananList(
+    // Mengambil halaman daftar pesanan dan memuat detail rincian item secara paralel
+    suspend fun getPesananPage(
         sebelum: String? = null,
         tanggalAwal: String? = null,
         tanggalAkhir: String? = null
-    ): Result<List<Order>> = coroutineScope {
+    ): Result<OrderPage> = coroutineScope {
         try {
             val response = apiService.getPesananList(sebelum, tanggalAwal, tanggalAkhir)
             val rawList = response.data ?: emptyList()
 
-            // Fetch details for each order in parallel so totalHarga and items are populated
+            // Ambil rincian detail (total harga & items) untuk setiap pesanan secara paralel
             val detailedList = rawList.map { order ->
                 async {
                     val id = order.idPesanan ?: ""
@@ -49,12 +61,23 @@ class OrderRepository(private val apiService: ApiService) {
                 }
             }.awaitAll()
 
-            Result.success(detailedList)
+            Result.success(OrderPage(detailedList, response.sebelumBerikutnya))
         } catch (e: Exception) {
             Result.failure(e)
         }
     }
 
+    // Mengambil daftar pesanan terkayai
+    suspend fun getPesananList(
+        sebelum: String? = null,
+        tanggalAwal: String? = null,
+        tanggalAkhir: String? = null
+    ): Result<List<Order>> {
+        val pageResult = getPesananPage(sebelum, tanggalAwal, tanggalAkhir)
+        return pageResult.map { it.orders }
+    }
+
+    // Mengambil detail rincian pesanan berdasarkan ID (GET pesanan.php?id={id})
     suspend fun getPesananById(id: String): Result<Order> {
         return try {
             val response = apiService.getPesananById(id)
@@ -69,6 +92,7 @@ class OrderRepository(private val apiService: ApiService) {
         }
     }
 
+    // Membuat pesanan baru ke API (POST pesanan.php dengan Idempotency-Key UUID)
     suspend fun createPesanan(noMeja: Int, items: List<OrderItem>): Result<Boolean> {
         return try {
             val idempotencyKey = UUID.randomUUID().toString()
@@ -84,6 +108,7 @@ class OrderRepository(private val apiService: ApiService) {
         }
     }
 
+    // Memperbarui status pesanan (PATCH pesanan.php?id={id})
     suspend fun updateStatus(id: String, status: String): Result<Boolean> {
         return try {
             val body = mapOf("status" to status)

@@ -29,9 +29,13 @@ import com.example.restoranapp.viewmodel.MenuViewModel
 import com.example.restoranapp.viewmodel.OrderViewModel
 import com.example.restoranapp.viewmodel.StatisticsViewModel
 
+/**
+ * Activity utama Android penyedia kontainer antarmuka Jetpack Compose.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Mengaktifkan tampilan Edge-To-Edge
         enableEdgeToEdge()
         setContent {
             RestoranAppTheme {
@@ -41,16 +45,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Komposable Root Pengatur Navigasi Utama dan Scaffold Aplikasi Restoran.
+ */
 @Composable
 fun MainApp() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ScreenTab.MENU.route
 
+    // Instansiasi ViewModel terpusat
     val menuViewModel: MenuViewModel = viewModel()
     val orderViewModel: OrderViewModel = viewModel()
     val statisticsViewModel: StatisticsViewModel = viewModel()
 
+    // Menentukan penampakan Bottom Navigation Bar hanya pada tab utama
     val showBottomBar = currentRoute in listOf(
         ScreenTab.MENU.route,
         ScreenTab.PESAN.route,
@@ -79,11 +88,13 @@ fun MainApp() {
             }
         }
     ) { innerPadding ->
+        // NavHost pengatur perpindahan halaman/screen
         NavHost(
             navController = navController,
             startDestination = ScreenTab.MENU.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+            // Halaman 1: Menu Makanan
             composable(ScreenTab.MENU.route) {
                 MenuScreen(
                     menuViewModel = menuViewModel,
@@ -93,6 +104,7 @@ fun MainApp() {
                     }
                 )
             }
+            // Halaman 2: Pesanan Baru (Keranjang)
             composable(ScreenTab.PESAN.route) {
                 PesanScreen(
                     orderViewModel = orderViewModel,
@@ -104,6 +116,7 @@ fun MainApp() {
                     }
                 )
             }
+            // Halaman 3: Riwayat Pesanan
             composable(ScreenTab.RIWAYAT.route) {
                 RiwayatScreen(
                     orderViewModel = orderViewModel,
@@ -112,6 +125,7 @@ fun MainApp() {
                     }
                 )
             }
+            // Halaman 4: Detail Pesanan berdasarkan ID
             composable(
                 route = "detail/{orderId}",
                 arguments = listOf(navArgument("orderId") { type = NavType.StringType })
@@ -125,6 +139,7 @@ fun MainApp() {
                     }
                 )
             }
+            // Halaman 5: Statistik Harian (WIB)
             composable(ScreenTab.STATISTIK.route) {
                 StatistikScreen(
                     statisticsViewModel = statisticsViewModel

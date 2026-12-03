@@ -2,6 +2,9 @@ package com.example.restoranapp.data.model
 
 import com.google.gson.annotations.SerializedName
 
+/**
+ * Data Model rincian item dalam pesanan.
+ */
 data class OrderItem(
     @SerializedName("kode_makanan")
     val kodeMakanan: String? = "",
@@ -15,6 +18,9 @@ data class OrderItem(
     val subtotal: Int? = 0
 )
 
+/**
+ * Data Model pesanan meja restoran.
+ */
 data class Order(
     @SerializedName("id")
     val idPesanan: String? = "",
@@ -25,11 +31,14 @@ data class Order(
     @SerializedName("total_rupiah")
     val totalHarga: Int? = 0,
     @SerializedName("dibuat_pada")
-    val dibuatPada: String? = null,
+    val dibuatPada: String? = null, // Timestamp ISO-8601 UTC dari server
     @SerializedName("items")
     val items: List<OrderItem>? = null
 )
 
+/**
+ * Respons wrapper daftar pesanan dari server (termasuk token pagination).
+ */
 data class OrderListResponse(
     @SerializedName("data")
     val data: List<Order>? = emptyList(),
@@ -37,11 +46,17 @@ data class OrderListResponse(
     val sebelumBerikutnya: String? = null
 )
 
+/**
+ * Respons wrapper detail pesanan tunggal.
+ */
 data class OrderDetailResponse(
     @SerializedName("data")
     val data: Order? = null
 )
 
+/**
+ * Payload JSON request untuk membuat pesanan baru (POST pesanan.php).
+ */
 data class CreateOrderRequest(
     @SerializedName("nomor_meja")
     val noMeja: Int,
@@ -49,6 +64,9 @@ data class CreateOrderRequest(
     val items: List<OrderItem>
 )
 
+/**
+ * Respons generik dari operasi POST, PUT, PATCH, DELETE.
+ */
 data class GenericResponse(
     @SerializedName("status")
     val status: Boolean? = null,
