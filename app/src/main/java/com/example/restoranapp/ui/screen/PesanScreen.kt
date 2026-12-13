@@ -96,8 +96,11 @@ fun PesanScreen(
                             .size(40.dp)
                             .background(Color(0xFF212121))
                             .clickable {
-                                val current = noMeja.toIntOrNull() ?: 5
-                                if (current > 1) orderViewModel.setNoMeja((current - 1).toString().padStart(2, '0'))
+                                val currentNum = noMeja.removePrefix("01").toIntOrNull() ?: noMeja.toIntOrNull() ?: 5
+                                if (currentNum > 1) {
+                                    val nextNum = currentNum - 1
+                                    orderViewModel.setNoMeja("01$nextNum")
+                                }
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -109,8 +112,9 @@ fun PesanScreen(
                             .size(40.dp)
                             .background(Color(0xFF212121))
                             .clickable {
-                                val current = noMeja.toIntOrNull() ?: 5
-                                orderViewModel.setNoMeja((current + 1).toString().padStart(2, '0'))
+                                val currentNum = noMeja.removePrefix("01").toIntOrNull() ?: noMeja.toIntOrNull() ?: 5
+                                val nextNum = currentNum + 1
+                                orderViewModel.setNoMeja("01$nextNum")
                             },
                         contentAlignment = Alignment.Center
                     ) {

@@ -21,7 +21,7 @@ class OrderViewModel : ViewModel() {
     private val _cartItems = MutableStateFlow<List<Pair<Menu, Int>>>(emptyList())
     val cartItems: StateFlow<List<Pair<Menu, Int>>> = _cartItems.asStateFlow()
 
-    private val _noMeja = MutableStateFlow("05")
+    private val _noMeja = MutableStateFlow("015")
     val noMeja: StateFlow<String> = _noMeja.asStateFlow()
 
     // Order history list
@@ -45,8 +45,17 @@ class OrderViewModel : ViewModel() {
         fetchOrders()
     }
 
+    /**
+     * Mengatur nomor meja dengan format awalan angka unik "01" (contoh: 011, 012, 013, 015).
+     */
     fun setNoMeja(meja: String) {
-        _noMeja.value = meja
+        val clean = meja.trim()
+        _noMeja.value = if (clean.startsWith("01") && clean.length >= 3) {
+            clean
+        } else {
+            val num = clean.toIntOrNull() ?: 5
+            "01$num"
+        }
     }
 
     fun getItemQuantity(menu: Menu): Int {
